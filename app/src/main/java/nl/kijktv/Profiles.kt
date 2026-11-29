@@ -121,8 +121,10 @@ object Profiles {
         val removedHere = ArrayList<String>()
         if (remote != null) {
             for (id in remote.keys()) {
+                // Veiligheid: alleen nette profielen, en nooit meer dan 20.
+                if (id.length > 40 || !id.matches(Regex("[A-Za-z0-9_-]+")) || (byId[id] == null && list.size >= 20)) continue
                 val o = remote.optJSONObject(id) ?: continue
-                val r = Profile(id, o.optString("n"), o.optInt("c"), o.optLong("t"), o.optInt("d") == 1)
+                val r = Profile(id, o.optString("n").take(20).ifEmpty { "Profiel" }, o.optInt("c").coerceIn(0, COLORS.size - 1), o.optLong("t"), o.optInt("d") == 1)
                 val l = byId[id]
                 if (l == null || r.t > l.t) {
                     if (r.deleted && (l == null || !l.deleted)) removedHere.add(id)

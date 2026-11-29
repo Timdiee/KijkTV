@@ -11,16 +11,27 @@ android {
         applicationId = "nl.kijktv"
         minSdk = 21
         targetSdk = 34
-        versionCode = 19
-        versionName = "4.4"
+        versionCode = 20
+        versionName = "4.5"
     }
 
+    // De ondertekensleutel staat als geheim in GitHub (KIJKTV_KEYSTORE_B64 / KIJKTV_KEYSTORE_PASSWORD),
+    // niet in de openbare code. Zonder die geheimen valt de bouw terug op de oude sleutel.
+    val secretStore = System.getenv("KIJKTV_KEYSTORE_FILE")
+    val secretPass = System.getenv("KIJKTV_KEYSTORE_PASSWORD")
     signingConfigs {
         create("kijktv") {
-            storeFile = file("kijktv.keystore")
-            storePassword = "kijktv123"
-            keyAlias = "kijktv"
-            keyPassword = "kijktv123"
+            if (!secretStore.isNullOrEmpty() && !secretPass.isNullOrEmpty()) {
+                storeFile = file(secretStore)
+                storePassword = secretPass
+                keyAlias = "kijktv"
+                keyPassword = secretPass
+            } else {
+                storeFile = file("kijktv.keystore")
+                storePassword = "kijktv123"
+                keyAlias = "kijktv"
+                keyPassword = "kijktv123"
+            }
         }
     }
 

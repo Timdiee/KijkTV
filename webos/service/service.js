@@ -179,6 +179,12 @@ if (Service) {
     service = new Service('nl.kijktv.app.service');
     Object.keys(handlers).forEach(function (name) {
         service.register(name, function (message) {
+            // Alleen KijkTV zelf mag deze dienst gebruiken, geen andere apps op de tv.
+            var who = String(message.sender || message.senderId || '');
+            if (who && who.indexOf('nl.kijktv.app') !== 0) {
+                message.respond({ returnValue: false, errorText: 'Geen toegang' });
+                return;
+            }
             run(name, message.payload).then(function (data) {
                 data.returnValue = true;
                 message.respond(data);

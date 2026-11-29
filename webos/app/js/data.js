@@ -518,8 +518,10 @@
             var l = this.all(), byId = {}, changed = false;
             l.forEach(function (p) { byId[p.id] = p; });
             Object.keys(remote || {}).forEach(function (id) {
+                // Veiligheid: alleen nette profielen, en nooit meer dan 20.
+                if (id.length > 40 || !/^[A-Za-z0-9_-]+$/.test(id) || (!byId[id] && l.length >= 20)) return;
                 var o = remote[id] || {};
-                var r = { id: id, n: o.n || '', c: +o.c || 0, t: +o.t || 0, d: o.d ? 1 : 0 };
+                var r = { id: id, n: String(o.n || 'Profiel').slice(0, 20), c: Math.max(0, Math.min(5, +o.c || 0)), t: +o.t || 0, d: o.d ? 1 : 0 };
                 var p = byId[id];
                 if (!p || r.t > (p.t || 0)) {
                     if (r.d && (!p || !p.d)) store.remove('history.' + id);

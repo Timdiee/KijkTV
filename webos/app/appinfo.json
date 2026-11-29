@@ -1,6 +1,6 @@
 {
     "id": "nl.kijktv.app",
-    "version": "1.9.3",
+    "version": "1.9.4",
     "vendor": "KijkTV",
     "type": "web",
     "main": "index.html",

@@ -88,7 +88,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandlerWithReply
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.navigationDelegate = self
         web.uiDelegate = self
-        if #available(iOS 16.4, *) { web.isInspectable = true }
+        // Niet te bekijken met de Safari-ontwikkeltools (daarin staan je inloggegevens).
+        if #available(iOS 16.4, *) { web.isInspectable = false }
 
         let container = UIView()
         container.backgroundColor = UIColor(red: 13 / 255, green: 17 / 255, blue: 23 / 255, alpha: 1)

@@ -12,9 +12,15 @@ class App : Application() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
-                val text = buildString {
+                var text = buildString {
                     append("KijkTV ${BuildConfigInfo.version}\n")
                     append(android.util.Log.getStackTraceString(error))
+                }
+                // Geen gebruikersnaam of wachtwoord in het foutrapport.
+                Prefs(this).account?.let { acc ->
+                    for (secret in listOf(acc.pass, Http.encPath(acc.pass), acc.user, Http.encPath(acc.user))) {
+                        if (secret.length >= 3) text = text.replace(secret, "***")
+                    }
                 }
                 File(filesDir, "crash.txt").writeText(text.take(6000))
             } catch (_: Exception) { }
@@ -42,5 +48,5 @@ class App : Application() {
 }
 
 object BuildConfigInfo {
-    const val version = "4.4"
+    const val version = "4.5"
 }

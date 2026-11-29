@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# Nooit twee bouwrondes tegelijk aan dezelfde downloads.
+concurrency:
+  group: kijktv-release
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,11 +30,27 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: APK bouwen
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Ondertekensleutel klaarzetten (geheim)
+        env:
+          KEYSTORE_B64: ${{ secrets.KIJKTV_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kijktv-release.jks"
+            echo "KIJKTV_KEYSTORE_FILE=$RUNNER_TEMP/kijktv-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Geheime ondertekensleutel ontbreekt: de oude, openbare sleutel wordt gebruikt."
+          fi
+
+      - name: APK bouwen (release, niet te debuggen)
+        env:
+          KIJKTV_KEYSTORE_PASSWORD: ${{ secrets.KIJKTV_KEYSTORE_PASSWORD }}
+        run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: APK hernoemen
-        run: cp app/build/outputs/apk/debug/app-debug.apk KijkTV.apk
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk KijkTV.apk
+          rm -f "$RUNNER_TEMP/kijktv-release.jks"
+          sha256sum KijkTV.apk
 
       - name: Bewaren als download
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
