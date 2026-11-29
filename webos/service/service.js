@@ -20,6 +20,7 @@ function get(url, timeoutMs, redirects, method, body) {
     return new Promise(function (resolve, reject) {
         var u;
         try { u = urlLib.parse(url); } catch (e) { reject(new Error('Ongeldige link')); return; }
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') { reject(new Error('Alleen http- en https-links')); return; }
         var lib = u.protocol === 'https:' ? https : http;
         var req = lib.request({
             protocol: u.protocol,

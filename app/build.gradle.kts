@@ -11,8 +11,8 @@ android {
         applicationId = "nl.kijktv"
         minSdk = 21
         targetSdk = 34
-        versionCode = 18
-        versionName = "4.3"
+        versionCode = 19
+        versionName = "4.4"
     }
 
     signingConfigs {

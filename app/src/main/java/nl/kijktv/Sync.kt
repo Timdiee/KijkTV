@@ -82,10 +82,13 @@ object Sync {
         val key = o.optString("key")
         val kind = o.optString("kind")
         val url = o.optString("url")
-        if (key.isEmpty() || !syncable(kind) || url.isEmpty()) return null
+        if (key.isEmpty() || key.length > 200 || !syncable(kind) || url.isEmpty()) return null
+        // Veiligheid: een link uit de database moet naar je eigen IPTV-server wijzen.
+        if (!url.startsWith("{S}/")) return null
+        val img = o.optString("img").takeIf { it.startsWith("http://") || it.startsWith("https://") }
         return WatchItem(
-            key, kind, o.optString("title"), o.optString("sub"), o.optString("img").ifEmpty { null },
-            showLogin(acc, url), o.optLong("pos"), o.optLong("dur"), o.optLong("at"), o.optInt("sid"),
+            key, kind, o.optString("title").take(300), o.optString("sub").take(300), img?.take(1000),
+            showLogin(acc, url), o.optLong("pos").coerceAtLeast(0), o.optLong("dur").coerceAtLeast(0), o.optLong("at"), o.optInt("sid"),
             hidden = o.optInt("hide") == 1
         )
     }

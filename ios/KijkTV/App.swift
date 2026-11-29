@@ -136,7 +136,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandlerWithReply
         case "ping":
             replyHandler(["ok": true, "platform": "ios"], nil)
         case "openExternal":
-            guard let s = p["url"] as? String, let u = URL(string: s) else {
+            // Alleen VLC openen; geen andere apps of websites.
+            guard let s = p["url"] as? String, let u = URL(string: s),
+                  let scheme = u.scheme?.lowercased(), scheme == "vlc-x-callback" || scheme == "vlc" else {
                 replyHandler(["ok": false], nil)
                 return
             }
@@ -158,7 +160,8 @@ enum Net {
     }()
 
     static func fetch(_ p: [String: Any], done: @escaping ([String: Any]?, String?) -> Void) {
-        guard let s = p["url"] as? String, let url = URL(string: s) else {
+        guard let s = p["url"] as? String, let url = URL(string: s),
+              let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
             done(nil, "Ongeldige link")
             return
         }

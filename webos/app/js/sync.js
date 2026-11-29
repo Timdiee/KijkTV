@@ -88,8 +88,11 @@
             pos: w.pos || 0, dur: w.dur || 0, at: w.at || 0, sid: w.sid || 0, hide: w.hide ? 1 : 0 };
     }
     function fromRemote(a, o) {
-        if (!o || !o.key || !syncable(o.kind) || !o.url) return null;
-        return { key: o.key, kind: o.kind, title: o.title || '', sub: o.sub || '', img: o.img || null, url: showLogin(a, o.url),
+        if (!o || !o.key || String(o.key).length > 200 || !syncable(o.kind) || !o.url) return null;
+        // Veiligheid: een link uit de database moet naar je eigen IPTV-server wijzen.
+        if (String(o.url).indexOf('{S}/') !== 0) return null;
+        var img = /^https?:\/\//i.test(String(o.img || '')) ? String(o.img).slice(0, 1000) : null;
+        return { key: String(o.key), kind: o.kind, title: String(o.title || '').slice(0, 300), sub: String(o.sub || '').slice(0, 300), img: img, url: showLogin(a, String(o.url)),
             pos: +o.pos || 0, dur: +o.dur || 0, at: +o.at || 0, sid: +o.sid || 0, hide: o.hide ? 1 : 0 };
     }
 
