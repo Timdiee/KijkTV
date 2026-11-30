@@ -15,8 +15,8 @@ android {
         versionName = "4.6"
     }
 
-    // De ondertekensleutel staat als geheim in GitHub (KIJKTV_KEYSTORE_B64 / KIJKTV_KEYSTORE_PASSWORD),
-    // niet in de openbare code. Zonder die geheimen valt de bouw terug op de oude sleutel.
+    // De ondertekensleutel staat alleen als geheim in GitHub (KIJKTV_KEYSTORE_B64 / KIJKTV_KEYSTORE_PASSWORD),
+    // nooit in de openbare code.
     val secretStore = System.getenv("KIJKTV_KEYSTORE_FILE")
     val secretPass = System.getenv("KIJKTV_KEYSTORE_PASSWORD")
     signingConfigs {
@@ -26,17 +26,11 @@ android {
                 storePassword = secretPass
                 keyAlias = "kijktv"
                 keyPassword = secretPass
-            } else {
-                storeFile = file("kijktv.keystore")
-                storePassword = "kijktv123"
-                keyAlias = "kijktv"
-                keyPassword = "kijktv123"
             }
         }
     }
 
     buildTypes {
-        debug { signingConfig = signingConfigs.getByName("kijktv") }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("kijktv")

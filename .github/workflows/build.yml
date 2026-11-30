@@ -38,7 +38,8 @@ jobs:
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kijktv-release.jks"
             echo "KIJKTV_KEYSTORE_FILE=$RUNNER_TEMP/kijktv-release.jks" >> "$GITHUB_ENV"
           else
-            echo "::warning::Geheime ondertekensleutel ontbreekt: de oude, openbare sleutel wordt gebruikt."
+            echo "::error::Geheime ondertekensleutel (KIJKTV_KEYSTORE_B64) ontbreekt in de GitHub-instellingen."
+            exit 1
           fi
 
       - name: APK bouwen (release, niet te debuggen)
