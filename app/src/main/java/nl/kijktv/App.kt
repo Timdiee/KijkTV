@@ -48,5 +48,5 @@ class App : Application() {
 }
 
 object BuildConfigInfo {
-    const val version = "4.5"
+    const val version = "4.6"
 }
